@@ -2,118 +2,24 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>When the Mountain Calls: The ASCII Roguelike</title>
-<style>
-  * { box-sizing: border-box; }
-  html, body { margin: 0; background: #0b0e16; color: #eef2fa;
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-  header { display: flex; justify-content: space-between; align-items: baseline;
-    padding: 4px 14px 0; }
-  header h1 { font-size: 21px; margin: 0; letter-spacing: 1.5px; }
-  header h1 .gold { color: #ffd94d; }
-  header .sub { color: #a9b7cf; font-size: 13.5px; }
-  #trail { display: flex; align-items: stretch; gap: 2px; padding: 3px 14px 5px; }
-  .trail-cell { flex: 1; border: 1px solid #2b3348; border-radius: 6px; text-align: center;
-    padding: 2px 0 3px; background: #11151f; color: #7d8aa3; line-height: 1.15; }
-  .trail-cell b { display: block; font-size: 16px; }
-  .trail-cell span { display: block; font-size: 11.5px; }
-  .trail-cell small { font-size: 10.5px; }
-  .trail-cell.seen { background: #1c2b22; color: #b7e4a8; }
-  .trail-cell.here { background: #ffd94d; color: #161006; border-color: #ffd94d; }
-  .trail-arrow { align-self: center; color: #5b6478; font-size: 16px; }
-  main { display: flex; gap: 10px; padding: 0 14px; align-items: flex-start; }
-  #mapwrap { background: #0e1220; border: 1px solid #2b3348; border-radius: 8px; padding: 7px; }
-  #map .row { display: flex; }
-  #map .tile { width: 21px; height: 23px; display: inline-flex; align-items: center;
-    justify-content: center; font-family: "DejaVu Sans Mono", Consolas, monospace;
-    font-size: 17px; font-weight: 700; border-radius: 3px; margin: 0.5px; user-select: none; }
-  #map .tile.player { font-size: 20px; box-shadow: 0 0 0 2px #fff3c4; }
-  #map .tile.player-danger { box-shadow: 0 0 0 3px #ff3b30; }
-  #map .tile.beast { box-shadow: inset 0 0 0 1.5px #ff8a7a; }
-  #map .tile.danger { box-shadow: inset 0 0 0 1.5px #ffb3ab; }
-  #panel { flex: 1; min-width: 400px; background: #11151f; border: 1px solid #2b3348;
-    border-radius: 8px; padding: 9px 12px; font-size: 13.5px; line-height: 1.32; }
-  .panel-head { font-size: 14.5px; color: #dbe4f5; border-bottom: 1px solid #2b3348; padding-bottom: 5px; }
-  .panel-head .night { color: #b8c8ff; }
-  .panel-head .gust { color: #ffb37a; }
-  .quest { margin-top: 6px; font-size: 17px; font-weight: 800; color: #ffd94d; }
-  .clue { margin-top: 3px; color: #a8e6a3; font-size: 13.5px; }
-  .changed { margin-top: 7px; background: #2a1a2e; border: 1px solid #9a5fb0; border-radius: 6px;
-    padding: 7px 10px; color: #f0d9ff; font-size: 13px; }
-  .stats { margin-top: 7px; font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 13px; }
-  .bar.hp { color: #7ee787; } .bar.st { color: #ffd94d; }
-  .pack-head, .intents-head { font-weight: 800; color: #dbe4f5; margin-top: 8px; font-size: 13.5px; }
-  .pack { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 4px; }
-  .pack-slot { border: 1px solid #2b3348; border-radius: 6px; padding: 4px 8px; background: #16202e; }
-  .pack-slot b { display: block; font-size: 13.5px; color: #ffe9a8; }
-  .pack-slot span { font-size: 11.5px; color: #a9b7cf; }
-  .pack-slot.empty { background: #10141f; } .pack-slot.empty b { color: #5b6478; }
-  .intent { margin-top: 2px; font-size: 13.5px; }
-  .intent b { color: #ff9e8a; }
-  .intent.none { color: #9aa7bd; }
-  .aim { margin-top: 7px; background: #10281c; border: 1px solid #2f8c5a; border-radius: 6px;
-    padding: 7px 10px; font-weight: 700; }
-  .aim.swap { background: #2e2410; border-color: #c9a13f; }
-  .tactics { margin-top: 7px; background: #14263d; border: 1px solid #2f5a8c; border-radius: 6px;
-    padding: 7px 10px; font-size: 13px; }
-  #footer { margin-top: 7px; background: #11151f; border: 1px solid #2b3348;
-    border-radius: 8px; padding: 7px 12px; }
-  .log { color: #dbe4f5; min-height: 36px; font-size: 13.5px; line-height: 1.35; }
-  .legend { margin-top: 4px; color: #8b99b5; font-size: 11.5px; }
-  .credits { margin-top: 4px; color: #7d8aa3; font-size: 12px; font-style: italic; }
-  #buttons { padding: 6px 14px 6px; display: flex; gap: 7px; flex-wrap: wrap; }
-  #buttons button { background: #1d2536; color: #eef2fa; border: 1px solid #3a4562;
-    border-radius: 6px; padding: 7px 15px; font-size: 14px; font-weight: 700; cursor: pointer; }
-  #buttons button:hover { background: #2b3852; }
-  #buttons .hint { align-self: center; color: #8b99b5; font-size: 13px; }
-  .overlay { position: fixed; inset: 0; background: rgba(6, 8, 14, 0.82); display: flex;
-    align-items: center; justify-content: center; z-index: 5; }
-  .overlay:empty { display: none; }
-  .card { background: #10182a; border: 2px solid #c9a13f; border-radius: 12px;
-    padding: 18px 30px; max-width: 720px; width: 94%; font-size: 15.5px; line-height: 1.45; }
-  .peaks { font-family: "DejaVu Sans Mono", Consolas, monospace; color: #9fd8ef;
-    font-size: 16px; line-height: 1.25; margin: 0 0 6px; }
-  .game-title { font-size: 30px; font-weight: 900; letter-spacing: 2px; color: #ffd94d; }
-  .game-sub { color: #a9b7cf; font-size: 14px; margin-bottom: 8px; }
-  .title-quest { font-size: 19px; font-weight: 800; color: #7ee787; }
-  .end-head { font-size: 32px; font-weight: 900; letter-spacing: 1.5px; }
-  .end-head.won { color: #7ee787; } .end-head.dead { color: #ff7b72; }
-  .end-grid { display: grid; grid-template-columns: 170px 1fr; gap: 3px 12px;
-    font-size: 15px; margin: 8px 0; }
-  .end-grid div { color: #a9b7cf; }
-  .end-score { font-size: 26px; font-weight: 900; color: #ffd94d; }
-  .controls, .start-hint { color: #dbe4f5; }
-  #status { position: absolute; width: 1px; height: 1px; overflow: hidden;
-    clip-path: inset(50%); white-space: nowrap; }
-</style>
+<link rel="stylesheet" href="src/style.css">
 </head>
 <body>
-<header>
-  <h1>WHEN THE <span class="gold">MOUNTAIN</span> CALLS</h1>
-  <div class="sub">The ASCII Roguelike · nine regions · one @ · gear decides · the way back changes</div>
-</header>
-<nav id="trail" aria-label="The nine regions of the pass, trailhead to summit"></nav>
-<main>
-  <div id="leftcol">
-    <div id="mapwrap"><div id="map" aria-label="ASCII map of the mountain pass"></div></div>
-    <div id="footer"></div>
-  </div>
-  <section id="panel" aria-label="Quest, gear and enemy intents"></section>
-</main>
-<div id="buttons">
-  <button data-act="heavy">1 Heavy</button>
-  <button data-act="guard">2 Guard</button>
-  <button data-act="shove">3 Shove</button>
-  <button data-act="throw">4 Throw stone</button>
-  <button data-act="ration">R Ration</button>
-  <button data-act="bell">B Bell</button>
-  <button data-act="wait">. Wait</button>
-  <button data-act="clue">C Clue</button>
-  <span class="hint">Move / strike: Arrow keys or WASD · red tiles = where they will hit</span>
+<div id="stage">
+  <header id="topbar"></header>
+  <nav id="trail"></nav>
+  <main id="middle">
+    <section id="mapwrap">
+      <div id="banner"></div>
+      <div id="map"></div>
+      <div id="packstrip"></div>
+      <div id="overlay"></div>
+    </section>
+    <aside id="panel"></aside>
+  </main>
+  <footer id="keys"></footer>
 </div>
-<div id="overlay"></div>
-<p id="status" role="status" aria-live="polite"></p>
-<script type="module" src="./src/boot.js"></script>
+<script type="module" src="src/main.js"></script>
 </body>
 </html>

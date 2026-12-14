@@ -1,1 +1,18 @@
-[{"name":"1-play.jpg","query":"?shot=play&seed=SUMMIT-3"},{"name":"2-start.jpg","query":"?shot=start&seed=SUMMIT-3"},{"name":"3-return.jpg","query":"?shot=return&seed=SUMMIT-3"},{"name":"4-end.jpg","query":"?shot=end&seed=SUMMIT-3"}]
+[
+  {
+    "name": "1-cover-encounter.png",
+    "query": "?shot=cover&seed=falcon-97"
+  },
+  {
+    "name": "2-pack-swap.png",
+    "query": "?shot=swap&seed=pass-10"
+  },
+  {
+    "name": "3-return-changed.png",
+    "query": "?shot=return&seed=pass-1"
+  },
+  {
+    "name": "4-end-outcome.png",
+    "query": "?shot=end&seed=pass-1"
+  }
+]

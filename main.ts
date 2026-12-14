@@ -1,17 +1,12 @@
-// Hand-in program for When the Mountain Calls (Node 22, standard library
-// only). The game is the static files under game/ — game/index.html opens in
-// desktop Chrome offline, no build step, no network request. This program
-// copies game/ and screenshots/ to /output and writes /output/dossier.json
-// with make.fun's vendored game library (vendor/makefun-game.ts, unchanged),
-// exactly as the gate rebuilds it.
-//
-// Local check:  mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
-// Local play:   node serve.ts   then open http://localhost:8080
+// main.ts - hand-in program (Node 22, standard library only). Copies the
+// static game and its screenshots to the output directory and writes
+// dossier.json with make.fun's vendored game library, unchanged.
+// Local run: mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildDossier, DossierError, type DossierCaps } from './vendor/makefun-game.ts';
+import { buildDossier, type DossierCaps } from './vendor/makefun-game.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
@@ -23,9 +18,8 @@ if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
 }
 
-// The gate's caps: only text_max_bytes shapes the dossier bytes; the rest
-// refuse an entry the gate itself would refuse (more than 4 screenshots or
-// one over 256 KiB, an oversized game/ tree).
+// The gate's caps: four screenshots at most, 256 KiB each, source text in the
+// dossier capped at 160 KiB, game tree within the platform limits.
 const caps: DossierCaps = {
   text_max_bytes: 163840,
   screenshots: { max: 4, max_bytes: 262144 },
@@ -34,11 +28,5 @@ const caps: DossierCaps = {
   game_path_max_bytes: 1000,
 };
 
-try {
-  writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
-  console.log('dossier.json written: game/ and screenshots/ handed in.');
-} catch (err) {
-  if (!(err instanceof DossierError)) throw err;
-  console.error(`main.ts: no dossier.json written: buildDossier refuses this entry: ${err.message}`);
-  process.exitCode = 1;
-}
+writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
+console.log('dossier.json written to ' + out);
